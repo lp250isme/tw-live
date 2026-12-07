@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Bell, BellRing, Check, Share, Loader2 } from 'lucide-react'
 import { useLang } from '@/lib/i18n'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { pushSupported, isIOS, isStandalone, getSubscription, subscribe, unsubscribe, sendTest } from '@/lib/push'
 
 // Oil-page only: opt into a Web Push when CPC fuel prices change. Self-hosted
@@ -89,13 +90,18 @@ export default function OilNotify() {
             {t({ zh: '已開啟油價更新通知', en: 'Fuel-price alerts on' })}
           </span>
           <div className="flex items-center gap-2 ml-auto">
-            <button onClick={test} className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
-              {tested && <Check className="h-3.5 w-3.5" aria-hidden />}
+            <GlassButton
+              size="sm"
+              onClick={test}
+              icon={tested ? <Check className="h-3.5 w-3.5" aria-hidden /> : undefined}
+              iconPosition="start"
+              className="text-xs"
+            >
               {tested ? t({ zh: '已送出', en: 'Sent' }) : t({ zh: '傳測試', en: 'Test' })}
-            </button>
-            <button onClick={off} className="rounded-full px-3 py-1.5 text-xs text-muted-foreground/70 hover:text-foreground transition-colors">
+            </GlassButton>
+            <GlassButton size="sm" onClick={off} className="text-xs">
               {t({ zh: '關閉', en: 'Turn off' })}
-            </button>
+            </GlassButton>
           </div>
         </div>
       </Card>
@@ -104,14 +110,17 @@ export default function OilNotify() {
 
   return (
     <Card>
-      <button
+      <GlassButton
+        size="md"
         onClick={enable}
         disabled={state === 'working'}
-        className="flex items-center gap-2 text-sm font-medium text-primary disabled:opacity-60"
+        icon={state === 'working' ? <Loader2 className="h-4 w-4 animate-spin" /> : <BellRing className="h-4 w-4" />}
+        iconPosition="start"
+        // Clear glass, not tinted: white words on the lime oil accent would be ~2:1.
+        className="text-sm"
       >
-        {state === 'working' ? <Loader2 className="h-4 w-4 animate-spin" /> : <BellRing className="h-4 w-4" />}
         {t({ zh: '開啟油價更新通知', en: 'Notify me when fuel prices change' })}
-      </button>
+      </GlassButton>
       <p className="mt-1.5 flex items-center gap-1 text-[11px] text-muted-foreground/70">
         <Bell className="h-3 w-3" />
         {t({ zh: '每週中油調價時推播到本裝置，免費、不用 App。', en: 'Pushed to this device when CPC adjusts prices — free, no app.' })}
@@ -120,6 +129,8 @@ export default function OilNotify() {
   )
 }
 
+// The tint is mixed into the page colour instead of laid over it at 4 %: the glass button
+// inside reads the first painted background as its surface and would take a 4 % lime for lime.
 function Card({ children }) {
-  return <div className="mb-5 rounded-xl border border-primary/15 bg-primary/[0.04] p-4">{children}</div>
+  return <div className="mb-5 rounded-xl border border-primary/15 bg-[color-mix(in_oklab,var(--color-primary)_4%,var(--color-background))] p-4">{children}</div>
 }

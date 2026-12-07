@@ -1,5 +1,6 @@
 import { TriangleAlert, RefreshCw } from 'lucide-react'
 import { useLang } from '@/lib/i18n'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 // Generic, i18n'd failure block. Callers may override the copy (the overview
 // and a source page fail for different reasons); `onRetry` is required so a
@@ -20,13 +21,16 @@ export default function ErrorState({ onRetry, title, description }) {
           }
         )}
       </p>
-      <button
+      <GlassButton
+        size="md"
+        material="tinted"
         onClick={onRetry}
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity duration-150 hover:opacity-90"
+        icon={<RefreshCw className="h-4 w-4" aria-hidden />}
+        iconPosition="start"
+        className="hit-44 bg-primary text-primary-foreground"
       >
-        <RefreshCw className="h-4 w-4" aria-hidden />
         {t({ zh: '重新載入', en: 'Retry' })}
-      </button>
+      </GlassButton>
     </div>
   )
 }

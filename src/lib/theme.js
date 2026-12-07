@@ -11,11 +11,20 @@ const LIGHT_BG = '#fbfbfc'
 const mq = () => window.matchMedia('(prefers-color-scheme: dark)')
 const resolve = (choice) => (choice === 'auto' ? (mq().matches ? 'dark' : 'light') : choice)
 
+// The glass controls (components/liquid-glass) redraw the moment data-theme changes, but
+// that redraw still pictures the old theme behind them, and they keep it until something
+// else redraws them (a light switch leaves grey glass on white cards). A resize, which the
+// glass engine listens for, once the themed colours have finished fading redraws them all.
+// ponytail: a nudge from outside the engine; drop it if upstream re-samples on theme change.
+const THEME_SETTLE_MS = 300 // the longest colour fade on themed surfaces is 200 ms
+
 function apply(choice) {
   const r = resolve(choice)
+  const changed = document.documentElement.dataset.theme !== r
   document.documentElement.dataset.theme = r
   const meta = document.querySelector('meta[name="theme-color"]')
   if (meta) meta.setAttribute('content', r === 'dark' ? DARK_BG : LIGHT_BG)
+  if (changed) setTimeout(() => window.dispatchEvent(new Event('resize')), THEME_SETTLE_MS)
 }
 
 export function useTheme() {

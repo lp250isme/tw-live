@@ -8,7 +8,7 @@ import { useLang } from '@/lib/i18n'
 import { useGeo } from '@/lib/geo-context'
 import { itemDistance } from '@/lib/geo'
 import { trackOpen } from '@/lib/track'
-import { withAlpha } from '@/lib/utils'
+import { cn } from '@/lib/utils'
 import { hasSeverity, isAbnormal } from '@/lib/summary'
 import { useFavorites } from '@/lib/favorites'
 import SearchFilter from '@/components/search-filter'
@@ -17,13 +17,13 @@ import OilNotify from '@/components/oil-notify'
 import DataList from '@/components/data-list'
 import LoadingSkeleton from '@/components/loading-skeleton'
 import ErrorState from '@/components/error-state'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 const MapView = lazy(() => import('@/components/map-view'))
 // Deferred until the first card click — keeps radix-dialog out of the initial
 // source-page bundle (the dialog is only ever shown on demand).
 const DetailDialog = lazy(() => import('@/components/detail-dialog'))
-// The glass engine is ~55 KB gzip: load it beside the list, not in front of it.
-const GlassTabs = lazy(() => import('@/components/liquid-glass/glass-tabs').then((m) => ({ default: m.GlassTabs })))
 
 // View-tab labels show from Tailwind's `sm` up; below it the tabs are icon-only.
 // An empty label would still take a flex gap and push the icon off-centre, so drop it.
@@ -167,7 +167,8 @@ export default function SourcePage() {
 
   return (
     <div style={{ '--color-primary': source.accent }}>
-      <div className="flex flex-col sm:flex-row gap-3 mb-5">
+      {/* The 48 px glass controls fit one row only from lg; below it the actions take a second row. */}
+      <div className="flex flex-col lg:flex-row gap-3 mb-5">
         <SearchFilter
           source={source}
           sortOptions={sortOptions}
@@ -179,50 +180,56 @@ export default function SourcePage() {
         {/* Action buttons stay on one row even on mobile (they're icon-only
             there) — never stack view-toggle / alert / favourite vertically. */}
         <div className="flex items-center gap-2 self-start">
+          {/* One 48 px row with the search and sort: every control here is `lg`. */}
           {supported.length > 1 && (
-            <Suspense fallback={<div aria-hidden className="h-10 w-[100px] rounded-full bg-black/[0.05] sm:w-[164px] dark:bg-white/[0.08]" />}>
-              <GlassTabs
-                aria-label={t({ zh: '檢視方式', en: 'View' })}
-                value={view}
-                onValueChange={(key) => setParam('view', key === 'map' ? 'map' : '')}
-                options={[
-                  { value: 'grid', Icon: LayoutGrid, label: { zh: '列表', en: 'Grid' } },
-                  { value: 'map', Icon: MapIcon, label: { zh: '地圖', en: 'Map' } },
-                ]
-                  .filter(({ value }) => supported.includes(value))
-                  .map(({ value, Icon, label }) => ({
-                    value,
-                    icon: <Icon />,
-                    label: wide ? t(label) : undefined,
-                    'aria-label': t(label),
-                  }))}
-              />
-            </Suspense>
+            <GlassTabs
+              size="lg"
+              aria-label={t({ zh: '檢視方式', en: 'View' })}
+              value={view}
+              onValueChange={(key) => setParam('view', key === 'map' ? 'map' : '')}
+              options={[
+                { value: 'grid', Icon: LayoutGrid, label: { zh: '列表', en: 'Grid' } },
+                { value: 'map', Icon: MapIcon, label: { zh: '地圖', en: 'Map' } },
+              ]
+                .filter(({ value }) => supported.includes(value))
+                .map(({ value, Icon, label }) => ({
+                  value,
+                  icon: <Icon />,
+                  label: wide ? t(label) : undefined,
+                  'aria-label': t(label),
+                }))}
+            />
           )}
           {hasSeverity(source) && (
-            <button
+            <GlassButton
+              size="lg"
+              material={onlyAlert ? 'tinted' : 'clear'}
               onClick={() => setParam('only', onlyAlert ? '' : 'alert')}
-              className="flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors"
-              style={
-                onlyAlert
-                  ? { color: '#ef4444', borderColor: withAlpha('#ef4444', 0.4), background: withAlpha('#ef4444', 0.12) }
-                  : { borderColor: withAlpha(source.accent, 0.2) }
-              }
+              aria-label={t({ zh: '只看異常', en: 'Alerts only' })}
+              aria-pressed={onlyAlert}
+              icon={wide ? <TriangleAlert aria-hidden /> : undefined}
+              iconPosition="start"
+              className={cn(onlyAlert && 'bg-[#ef4444]/15 text-[#ef4444]', !wide && 'w-12 px-0')}
             >
-              <TriangleAlert className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">{t({ zh: '只看異常', en: 'Alerts only' })}</span>
-            </button>
+              {wide ? t({ zh: '只看異常', en: 'Alerts only' }) : <TriangleAlert aria-hidden />}
+            </GlassButton>
           )}
-          <button
+          <GlassButton
+            size="lg"
+            material={isFav(source.id) ? 'tinted' : 'clear'}
             onClick={() => toggleFav(source.id)}
             aria-label={isFav(source.id) ? t({ zh: '取消收藏', en: 'Unpin' }) : t({ zh: '加入最愛', en: 'Pin' })}
             aria-pressed={isFav(source.id)}
-            className="flex items-center gap-1.5 rounded-full border border-primary/20 px-3.5 py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-            style={isFav(source.id) ? { color: '#f5b301', borderColor: withAlpha('#f5b301', 0.4), background: withAlpha('#f5b301', 0.12) } : undefined}
+            icon={wide ? <Star aria-hidden className={cn(isFav(source.id) && 'fill-current')} /> : undefined}
+            iconPosition="start"
+            className={cn(isFav(source.id) && 'bg-[#f5b301]/15 text-[#f5b301]', !wide && 'w-12 px-0')}
           >
-            <Star className="h-3.5 w-3.5" style={isFav(source.id) ? { fill: '#f5b301' } : undefined} />
-            <span className="hidden sm:inline">{isFav(source.id) ? t({ zh: '已收藏', en: 'Pinned' }) : t({ zh: '收藏', en: 'Pin' })}</span>
-          </button>
+            {wide ? (
+              isFav(source.id) ? t({ zh: '已收藏', en: 'Pinned' }) : t({ zh: '收藏', en: 'Pin' })
+            ) : (
+              <Star aria-hidden className={cn(isFav(source.id) && 'fill-current')} />
+            )}
+          </GlassButton>
         </div>
       </div>
 

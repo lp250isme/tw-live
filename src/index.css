@@ -4,6 +4,14 @@
    components in components/liquid-glass style their dark look with it. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* Each glass control draws on a canvas ~9 px wider than itself on each side (room to
+   swell and be pulled). At the screen edge (the header's theme button) that canvas
+   would widen the page and let it scroll sideways; clip it. `clip`, not `hidden`, so no
+   scroll container is made and the sticky header keeps working. Chrome does not honour
+   `clip` on <html> for the viewport, so <body> clips too (with <html> not `visible`,
+   body's value stays on body instead of passing up to the viewport). */
+html, body { overflow-x: clip; }
+
 /* ───────────── Design tokens (Linear-inspired) ─────────────
    Light is the default; [data-theme="dark"] overrides. Dark-first product,
    so the pre-paint script defaults the document to dark. */
@@ -95,36 +103,6 @@
 .status-dot {
   background: var(--color-primary);
   animation: dot-pulse 2.4s ease-in-out infinite;
-}
-
-/* Inputs */
-.glass-input {
-  background: var(--color-input);
-  border: 1px solid var(--color-border);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
-}
-.glass-input:focus,
-.glass-input:focus-within {
-  border-color: color-mix(in srgb, var(--color-primary) 55%, transparent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
-}
-
-/* Dropdown / dialog surfaces */
-.glass-dropdown {
-  background: var(--color-card);
-  border: 1px solid var(--color-border);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
-}
-.glass-dialog {
-  background: var(--color-card);
-  border: 1px solid var(--color-border);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
-}
-
-/* Segmented toggle */
-.neon-toggle {
-  background: var(--color-muted);
-  border-color: var(--color-border);
 }
 
 /* ───────────── Map (Leaflet) ───────────── */

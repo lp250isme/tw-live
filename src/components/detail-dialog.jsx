@@ -1,9 +1,15 @@
-import * as Dialog from '@radix-ui/react-dialog'
 import { X, MapPin, Navigation } from 'lucide-react'
 import { useLang } from '@/lib/i18n'
 import { mapsUrl } from '@/lib/geo'
 import DetailGauge from './gauges'
 import Sparkline from './sparkline'
+import {
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogTitle,
+} from './liquid-glass/glass-dialog'
 
 function InfoRow({ icon: Icon, label, value }) {
   return (
@@ -27,20 +33,21 @@ export default function DetailDialog({ source, open, onOpenChange, item, detail 
   const gmaps = mapsUrl(item)
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-black/60 backdrop-blur-md z-[1000] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-[1001] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-2xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto glass-dialog data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95">
-          <div className="flex items-start justify-between mb-4">
+    <GlassDialog open={open} onOpenChange={(o) => onOpenChange(o)}>
+      <GlassDialogContent>
+        {/* The pane does not scroll itself (overflow-visible); this box does, so a long
+            detail still fits a small phone. */}
+        <div className="-mx-1 min-h-0 overflow-y-auto px-1">
+          <div className="flex items-start justify-between gap-3 mb-4">
             <div>
-              <Dialog.Title className="text-xl font-bold">{item.name}</Dialog.Title>
-              <Dialog.Description className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
+              <GlassDialogTitle className="text-xl font-bold">{item.name}</GlassDialogTitle>
+              <GlassDialogDescription className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
                 {item.group ? <><MapPin className="h-3.5 w-3.5" />{item.group}</> : t(source.name)}
-              </Dialog.Description>
+              </GlassDialogDescription>
             </div>
-            <Dialog.Close className="rounded-full p-1.5 hover:bg-muted transition-colors" aria-label="Close">
-              <X className="h-5 w-5" />
-            </Dialog.Close>
+            <GlassDialogClose aria-label={t({ zh: '關閉', en: 'Close' })} className="w-12 shrink-0 px-0!">
+              <X aria-hidden />
+            </GlassDialogClose>
           </div>
 
           <div className="flex justify-center py-4">
@@ -66,7 +73,8 @@ export default function DetailDialog({ source, open, onOpenChange, item, detail 
               href={gmaps}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-4 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/20"
+              // The pane's own capsule (as GlassDialogClose draws its answers): 48 px, quiet fill.
+              className="mt-4 flex h-12 items-center justify-center gap-2 rounded-full bg-current/10 px-5 text-[15px] font-semibold transition-colors hover:bg-current/15 [&_svg]:size-4"
             >
               <Navigation className="h-4 w-4" />
               {t({ zh: '在 Google 地圖開啟', en: 'Open in Google Maps' })}
@@ -79,8 +87,8 @@ export default function DetailDialog({ source, open, onOpenChange, item, detail 
               <Sparkline data={item.history} />
             </div>
           )}
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+        </div>
+      </GlassDialogContent>
+    </GlassDialog>
   )
 }

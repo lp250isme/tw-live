@@ -4,6 +4,7 @@ import { sources } from '@/lib/sources'
 import { useLang } from '@/lib/i18n'
 import { useGeo } from '@/lib/geo-context'
 import { cn } from '@/lib/utils'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 const themeIcon = { light: Sun, dark: Moon, auto: Monitor }
 
@@ -57,34 +58,32 @@ export default function Header({ theme }) {
 
         {/* Controls */}
         <div className="flex items-center gap-2 shrink-0">
-          <button
+          <GlassButton
+            size="md"
+            material={coords ? 'tinted' : 'clear'}
             onClick={() => (coords ? clear() : request())}
-            className={cn(
-              'hit-44 rounded-full p-2.5 border transition-colors duration-150',
-              coords
-                ? 'border-primary/50 bg-primary/10 text-primary'
-                : 'border-border text-muted-foreground hover:bg-muted hover:text-foreground',
-              status === 'loading' && 'opacity-60'
-            )}
+            className={cn('hit-44 w-10 px-0', coords && 'bg-primary/10 text-primary')}
             aria-label={t({ zh: '使用我的位置', en: 'Use my location' })}
             title={coords ? t({ zh: '已定位（點擊取消）', en: 'Located (click to clear)' }) : t({ zh: '依距離排序附近資料', en: 'Sort nearby by distance' })}
           >
             <Navigation className={cn('h-4 w-4', status === 'loading' && 'animate-pulse')} />
-          </button>
-          <button
+          </GlassButton>
+          <GlassButton
+            size="md"
             onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')}
-            className="hit-44 rounded-full px-2.5 py-2 border border-border text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-150 text-xs font-semibold w-9"
+            className="hit-44 w-10 px-0 text-xs"
             aria-label="Toggle language"
           >
             {lang === 'zh' ? '中' : 'EN'}
-          </button>
-          <button
+          </GlassButton>
+          <GlassButton
+            size="md"
             onClick={theme.cycle}
-            className="hit-44 rounded-full p-2.5 border border-border text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-150"
+            className="hit-44 w-10 px-0"
             aria-label="Toggle theme"
           >
             <ThemeIcon className="h-4 w-4" />
-          </button>
+          </GlassButton>
         </div>
       </div>
 

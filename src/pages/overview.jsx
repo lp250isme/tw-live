@@ -7,6 +7,7 @@ import { cn, withAlpha } from '@/lib/utils'
 import { API_BASE } from '@/lib/config'
 import { overviewHeadline } from '@/lib/summary'
 import { useFavorites } from '@/lib/favorites'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 // One lightweight request feeds every tile its live headline (the Worker
 // pre-aggregates all sources to ~1 KB; fetching the full lists here would be
@@ -66,15 +67,16 @@ function SourceTile({ source, summary, loading }) {
       </div>
 
       <div className="relative z-10 flex shrink-0 items-center gap-0.5">
-        <button
+        <GlassButton
+          size="sm"
           type="button"
           onClick={onStar}
           aria-label={fav ? t({ zh: '取消收藏', en: 'Unpin' }) : t({ zh: '加入最愛', en: 'Pin' })}
           aria-pressed={fav}
-          className="rounded-full p-1.5 text-muted-foreground/40 hover:text-foreground hover:bg-muted/40 transition-colors"
+          className="w-8 px-0 text-muted-foreground/60"
         >
           <Star className="h-4 w-4" style={fav ? { fill: '#f5b301', color: '#f5b301' } : undefined} />
-        </button>
+        </GlassButton>
         <ArrowRight className="h-4 w-4 text-muted-foreground/40 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
       </div>
     </Link>
@@ -101,14 +103,16 @@ function SummaryError({ onRetry, retrying }) {
           })}
         </span>
       </span>
-      <button
+      <GlassButton
+        size="md"
         onClick={onRetry}
         disabled={retrying}
-        className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-border px-3.5 text-xs font-medium transition-colors duration-150 hover:text-foreground disabled:opacity-50"
+        icon={<RefreshCw className={cn('h-3.5 w-3.5', retrying && 'animate-spin')} aria-hidden />}
+        iconPosition="start"
+        className="hit-44 shrink-0 text-xs"
       >
-        <RefreshCw className={cn('h-3.5 w-3.5', retrying && 'animate-spin')} aria-hidden />
         {t({ zh: '重試', en: 'Retry' })}
-      </button>
+      </GlassButton>
     </div>
   )
 }

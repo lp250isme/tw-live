@@ -1,63 +1,36 @@
-import { Search, ArrowUpDown, ChevronDown, Check } from 'lucide-react'
-import * as Select from '@radix-ui/react-select'
-import { cn } from '@/lib/utils'
+import { Search } from 'lucide-react'
 import { useLang } from '@/lib/i18n'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+import { GlassSelect } from '@/components/liquid-glass/glass-select'
 
-function SelectItem({ children, className, value, ...props }) {
-  return (
-    <Select.Item
-      className={cn(
-        'relative flex w-full cursor-pointer items-center rounded-lg py-2 pl-8 pr-3 text-sm outline-none',
-        'hover:bg-primary/10 hover:text-primary focus:bg-primary/10 transition-colors',
-        className
-      )}
-      value={value}
-      {...props}
-    >
-      <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
-        <Select.ItemIndicator><Check className="h-4 w-4 text-primary" /></Select.ItemIndicator>
-      </span>
-      <Select.ItemText>{children}</Select.ItemText>
-    </Select.Item>
-  )
-}
-
+// Search + sort sit in one 48 px row (GlassSelect is 48 px), so the field is `lg` too.
 export default function SearchFilter({ source, sortOptions = source.sortOptions, search, onSearchChange, sortBy, onSortChange }) {
   const { t } = useLang()
   const placeholder = t({ zh: `搜尋${t(source.name)}…`, en: `Search ${t(source.name)}…` })
 
   return (
     <div className="flex flex-col sm:flex-row gap-3 flex-1">
-      <div className="relative flex-1 group">
-        <div className="relative">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
-          <input
-            type="text"
-            placeholder={placeholder}
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            className={cn('w-full rounded-xl glass-input pl-10 pr-4 py-3 text-sm', 'placeholder:text-muted-foreground/50 focus:outline-none')}
-          />
-        </div>
-      </div>
+      <GlassInput
+        size="lg"
+        className="w-full sm:flex-1"
+        start={<Search aria-hidden />}
+        aria-label={placeholder}
+        placeholder={placeholder}
+        value={search}
+        onValueChange={(v) => onSearchChange(v)}
+        clearLabel={t({ zh: '清除搜尋', en: 'Clear search' })}
+      />
 
       {sortOptions?.length > 0 && (
-        <Select.Root value={sortBy} onValueChange={onSortChange}>
-          <Select.Trigger className={cn('inline-flex items-center gap-2 rounded-xl glass-input px-4 py-3 text-sm', 'hover:border-primary/30 transition-colors duration-150 min-w-[180px]')}>
-            <ArrowUpDown className="h-4 w-4 text-primary/60" />
-            <Select.Value placeholder={t({ zh: '排序', en: 'Sort' })} />
-            <Select.Icon className="ml-auto"><ChevronDown className="h-4 w-4 text-muted-foreground" /></Select.Icon>
-          </Select.Trigger>
-          <Select.Portal>
-            <Select.Content className="overflow-hidden rounded-xl glass-dropdown shadow-[0_8px_32px_rgba(0,0,0,0.3)] z-[100] border border-primary/10" position="popper" sideOffset={4}>
-              <Select.Viewport className="p-1.5">
-                {sortOptions.map((opt) => (
-                  <SelectItem key={opt.key} value={opt.key}>{t(opt.label)}</SelectItem>
-                ))}
-              </Select.Viewport>
-            </Select.Content>
-          </Select.Portal>
-        </Select.Root>
+        <GlassSelect
+          // ponytail: the select's label is required and always rendered; keep it for screen
+          // readers only and drop its gap so the button lines up with the rest of the row.
+          label={<span className="sr-only">{t({ zh: '排序', en: 'Sort' })}</span>}
+          className="w-full gap-0! sm:w-48"
+          value={sortBy}
+          onValueChange={(v) => v && onSortChange(v)}
+          options={sortOptions.map((opt) => ({ value: opt.key, label: t(opt.label) }))}
+        />
       )}
     </div>
   )
