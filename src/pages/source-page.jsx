@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, lazy, Suspense } from 'react'
+import { useState, useMemo, useEffect, useSyncExternalStore, lazy, Suspense } from 'react'
 import { useParams, useSearchParams, Navigate } from 'react-router-dom'
 import { useQueries } from '@tanstack/react-query'
 import { LayoutGrid, Map as MapIcon, TriangleAlert, Star, ShieldCheck } from 'lucide-react'
@@ -8,7 +8,7 @@ import { useLang } from '@/lib/i18n'
 import { useGeo } from '@/lib/geo-context'
 import { itemDistance } from '@/lib/geo'
 import { trackOpen } from '@/lib/track'
-import { cn, withAlpha } from '@/lib/utils'
+import { withAlpha } from '@/lib/utils'
 import { hasSeverity, isAbnormal } from '@/lib/summary'
 import { useFavorites } from '@/lib/favorites'
 import SearchFilter from '@/components/search-filter'
@@ -22,11 +22,23 @@ const MapView = lazy(() => import('@/components/map-view'))
 // Deferred until the first card click — keeps radix-dialog out of the initial
 // source-page bundle (the dialog is only ever shown on demand).
 const DetailDialog = lazy(() => import('@/components/detail-dialog'))
+// The glass engine is ~55 KB gzip: load it beside the list, not in front of it.
+const GlassTabs = lazy(() => import('@/components/liquid-glass/glass-tabs').then((m) => ({ default: m.GlassTabs })))
+
+// View-tab labels show from Tailwind's `sm` up; below it the tabs are icon-only.
+// An empty label would still take a flex gap and push the icon off-centre, so drop it.
+const SM = '(min-width: 640px)'
+const watchSm = (change) => {
+  const mq = matchMedia(SM)
+  mq.addEventListener('change', change)
+  return () => mq.removeEventListener('change', change)
+}
 
 export default function SourcePage() {
   const { sourceId } = useParams()
   const source = getSource(sourceId)
   const { t } = useLang()
+  const wide = useSyncExternalStore(watchSm, () => matchMedia(SM).matches, () => true)
   const [params, setParams] = useSearchParams()
   const [dialog, setDialog] = useState({ open: false, item: null, detail: null })
   const [q, setQ] = useState(() => params.get('q') || '')
@@ -168,24 +180,24 @@ export default function SourcePage() {
             there) — never stack view-toggle / alert / favourite vertically. */}
         <div className="flex items-center gap-2 self-start">
           {supported.length > 1 && (
-            <div className="flex rounded-full border border-primary/20 p-0.5 neon-toggle">
-              {[
-                { key: 'grid', Icon: LayoutGrid, label: { zh: '列表', en: 'Grid' } },
-                { key: 'map', Icon: MapIcon, label: { zh: '地圖', en: 'Map' } },
-              ].filter(({ key }) => supported.includes(key)).map(({ key, Icon, label }) => (
-                <button
-                  key={key}
-                  onClick={() => setParam('view', key === 'map' ? 'map' : '')}
-                  className={cn(
-                    'flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-colors duration-150',
-                    view === key ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">{t(label)}</span>
-                </button>
-              ))}
-            </div>
+            <Suspense fallback={<div aria-hidden className="h-10 w-[100px] rounded-full bg-black/[0.05] sm:w-[164px] dark:bg-white/[0.08]" />}>
+              <GlassTabs
+                aria-label={t({ zh: '檢視方式', en: 'View' })}
+                value={view}
+                onValueChange={(key) => setParam('view', key === 'map' ? 'map' : '')}
+                options={[
+                  { value: 'grid', Icon: LayoutGrid, label: { zh: '列表', en: 'Grid' } },
+                  { value: 'map', Icon: MapIcon, label: { zh: '地圖', en: 'Map' } },
+                ]
+                  .filter(({ value }) => supported.includes(value))
+                  .map(({ value, Icon, label }) => ({
+                    value,
+                    icon: <Icon />,
+                    label: wide ? t(label) : undefined,
+                    'aria-label': t(label),
+                  }))}
+              />
+            </Suspense>
           )}
           {hasSeverity(source) && (
             <button

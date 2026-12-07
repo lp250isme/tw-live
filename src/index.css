@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* `dark:` follows the app theme (<html data-theme>), not the OS: the glass
+   components in components/liquid-glass style their dark look with it. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* ───────────── Design tokens (Linear-inspired) ─────────────
    Light is the default; [data-theme="dark"] overrides. Dark-first product,
    so the pre-paint script defaults the document to dark. */
